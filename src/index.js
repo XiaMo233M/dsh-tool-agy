@@ -501,6 +501,10 @@ export async function apply(ctx, config) {
         cwd: defaults.cwd,
         models: Object.keys(MODEL_IDS),
         efforts: EFFORTS,
+        command: resolved.command,
+        defaultCwd: resolved.defaultCwd,
+        turnTimeoutMs: resolved.turnTimeoutMs,
+        proxied: Object.keys(resolved.env ?? {}).some((key) => key.toUpperCase().endsWith('_PROXY')),
       });
     },
   }), 'tool-agy: settings route');

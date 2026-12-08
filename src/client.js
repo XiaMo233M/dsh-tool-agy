@@ -338,42 +338,61 @@ window.__ModuleLoader__.load({
 
     function SettingsPage() {
       const [settings, setSettings] = React.useState({ model: 'hydrogen', effort: 'high', cwd: '' });
-      const [status, setStatus] = React.useState('');
+      const [info, setInfo] = React.useState(null);
+      const [status, setStatus] = React.useState({ kind: '', text: '' });
+      const [dirty, setDirty] = React.useState(false);
+      const [autoRefresh, setAutoRefresh] = React.useState(false);
       const quota = useQuota();
 
-      React.useEffect(() => {
-        let cancelled = false;
-        (async () => {
-          try {
-            const value = await callRoute('/plugins/agy/settings');
-            if (!cancelled && value !== null && typeof value === 'object') {
-              setSettings({
-                model: typeof value.model === 'string' ? value.model : 'hydrogen',
-                effort: typeof value.effort === 'string' ? value.effort : 'high',
-                cwd: typeof value.cwd === 'string' ? value.cwd : '',
-              });
-            }
-          } catch (error) {
-            if (!cancelled) setStatus(`读取设置失败：${String(error?.message ?? error)}`);
+      const load = React.useCallback(async () => {
+        try {
+          const value = await callRoute('/plugins/agy/settings');
+          if (value !== null && typeof value === 'object') {
+            setSettings({
+              model: typeof value.model === 'string' ? value.model : 'hydrogen',
+              effort: typeof value.effort === 'string' ? value.effort : 'high',
+              cwd: typeof value.cwd === 'string' ? value.cwd : '',
+            });
+            setInfo(value);
+            setDirty(false);
           }
-        })();
-        return () => { cancelled = true; };
+        } catch (error) {
+          setStatus({ kind: 'error', text: `读取设置失败：${String(error?.message ?? error)}` });
+        }
+      }, []);
+
+      React.useEffect(() => { load(); }, [load]);
+
+      // Optional background refresh, so an open page stays honest.
+      React.useEffect(() => {
+        if (!autoRefresh) return undefined;
+        const timer = window.setInterval(() => { quota.refresh(); }, 60000);
+        return () => window.clearInterval(timer);
+      }, [autoRefresh, quota]);
+
+      const edit = React.useCallback((patch) => {
+        setSettings((current) => ({ ...current, ...patch }));
+        setDirty(true);
       }, []);
 
       const save = React.useCallback(async () => {
+        setStatus({ kind: 'busy', text: '保存中…' });
         try {
           await callRoute('/plugins/agy/settings', {
             method: 'POST',
             body: JSON.stringify({ model: settings.model, effort: settings.effort, cwd: settings.cwd }),
           });
-          setStatus('已保存');
-          window.setTimeout(() => setStatus(''), 2000);
+          setDirty(false);
+          setStatus({ kind: 'ok', text: '已保存' });
+          window.setTimeout(() => {
+            setStatus((current) => (current.kind === 'ok' ? { kind: '', text: '' } : current));
+          }, 2400);
         } catch (error) {
-          setStatus(`保存失败：${String(error?.message ?? error)}`);
+          setStatus({ kind: 'error', text: `保存失败：${String(error?.message ?? error)}` });
         }
       }, [settings]);
 
-      const section = (title, children) => h('div', {
+      const section = (title, children, extra) => h('div', {
         key: title,
         style: {
           background: C.panel,
@@ -385,18 +404,86 @@ window.__ModuleLoader__.load({
           gap: 12,
         },
       }, [
-        h('div', { key: 't', style: { fontSize: 13, fontWeight: 600, color: C.text } }, title),
+        h('div', {
+          key: 't',
+          style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+        }, [
+          h('span', { key: 'l', style: { fontSize: 13, fontWeight: 600, color: C.text } }, title),
+          extra ?? null,
+        ]),
         ...children,
       ]);
+
+      const facts = [];
+      if (info !== null) {
+        facts.push(['CLI', info.command ?? 'agy']);
+        facts.push(['超时', `${Math.round((info.turnTimeoutMs ?? 0) / 1000)} 秒`]);
+        facts.push(['代理', info.proxied ? '仅 CLI 子进程' : '未设置']);
+        facts.push(['模型', `${Array.isArray(info.models) ? info.models.length : 0} 个可选`]);
+      }
+
+      const statusColor = status.kind === 'error' ? C.danger : status.kind === 'ok' ? C.ok : C.dim;
 
       return h('div', {
         style: { display: 'flex', flexDirection: 'column', gap: 14, color: C.text, padding: 4 },
       }, [
+        h('div', {
+          key: 'intro',
+          style: { display: 'flex', flexDirection: 'column', gap: 6 },
+        }, [
+          h('div', { key: 'h', style: { fontSize: 14, fontWeight: 600 } }, 'Antigravity'),
+          h('div', {
+            key: 'p',
+            style: { fontSize: 12, color: C.dim, lineHeight: 1.6 },
+          }, 'agy 工具通过官方 Antigravity CLI 的 ACP 接口委派一件独立任务。它走你的 Google AI Pro / Ultra 订阅额度，不产生 API 计费。'
+            + '除非被明确的指令要求，智能体不会调用它。'),
+        ]),
+
+        info === null ? null : section('运行状态', [
+          h('div', {
+            key: 'grid',
+            style: {
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
+              gap: 8,
+            },
+          }, facts.map(([label, value]) => h('div', {
+            key: label,
+            style: {
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 2,
+              padding: '7px 10px',
+              borderRadius: 6,
+              background: C.surface,
+              border: `1px solid ${C.border}`,
+              minWidth: 0,
+            },
+          }, [
+            h('span', {
+              key: 'k',
+              style: { fontSize: 10, color: C.muted, textTransform: 'uppercase', letterSpacing: '0.04em' },
+            }, label),
+            h('span', {
+              key: 'v',
+              title: value,
+              style: {
+                fontSize: 12,
+                color: C.text,
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                fontVariantNumeric: 'tabular-nums',
+              },
+            }, value),
+          ]))),
+        ]),
+
         section('默认参数', [
           row('默认模型', h('select', {
             key: 'm',
             value: settings.model,
-            onChange: (e) => setSettings({ ...settings, model: e.target.value }),
+            onChange: (e) => edit({ model: e.target.value }),
             style: {
               background: C.panel,
               color: C.text,
@@ -413,7 +500,7 @@ window.__ModuleLoader__.load({
           }, EFFORTS.map((level, index) => h('button', {
             key: level,
             type: 'button',
-            onClick: () => setSettings({ ...settings, effort: level }),
+            onClick: () => edit({ effort: level }),
             style: {
               flex: 1,
               padding: '7px 0',
@@ -430,8 +517,8 @@ window.__ModuleLoader__.load({
             key: 'c',
             type: 'text',
             value: settings.cwd,
-            placeholder: '留空则使用当前工作目录',
-            onChange: (e) => setSettings({ ...settings, cwd: e.target.value }),
+            placeholder: info?.defaultCwd ?? '留空则使用当前工作目录',
+            onChange: (e) => edit({ cwd: e.target.value }),
             style: {
               background: C.panel,
               color: C.text,
@@ -443,77 +530,123 @@ window.__ModuleLoader__.load({
               boxSizing: 'border-box',
             },
           })),
-          h('div', { key: 'a', style: { display: 'flex', alignItems: 'center', gap: 10 } }, [
+          h('div', { key: 'a', style: { display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' } }, [
             h('button', {
               key: 's',
               type: 'button',
               onClick: save,
+              disabled: status.kind === 'busy' || !dirty,
               style: {
-                background: C.accent,
-                color: '#fff',
+                background: dirty ? C.accent : C.border,
+                color: dirty ? '#fff' : C.muted,
                 border: 'none',
                 borderRadius: 6,
                 padding: '7px 18px',
                 fontSize: 13,
-                cursor: 'pointer',
+                cursor: dirty ? 'pointer' : 'default',
+                opacity: status.kind === 'busy' ? 0.7 : 1,
               },
-            }, '保存'),
-            status.length > 0 ? h('span', { key: 'x', style: { fontSize: 12, color: C.dim } }, status) : null,
+            }, dirty ? '保存' : '已保存'),
+            dirty ? h('span', { key: 'd', style: { fontSize: 11, color: C.warn } }, '有未保存的改动') : null,
+            status.text.length > 0
+              ? h('span', { key: 'x', style: { fontSize: 12, color: statusColor } }, status.text)
+              : null,
           ]),
         ]),
 
-        section(`订阅额度${quota.loadedAt.length > 0 ? ` · 更新于 ${quota.loadedAt}` : ''}`, [
-          h('div', { key: 'tb', style: { display: 'flex', justifyContent: 'flex-end', marginTop: -6 } }, h('button', {
-            type: 'button',
-            onClick: quota.refresh,
-            disabled: quota.busy,
-            style: {
-              background: C.panel,
-              color: quota.busy ? C.muted : C.text,
-              border: `1px solid ${C.border}`,
-              borderRadius: 6,
-              padding: '4px 12px',
-              fontSize: 12,
-              cursor: quota.busy ? 'default' : 'pointer',
-            },
-          }, quota.busy ? '查询中…' : '刷新')),
-          quota.error.length > 0
-            ? h('div', { key: 'e', style: { fontSize: 12, color: C.danger } }, quota.error)
-            : null,
-          quota.rows.length === 0 && quota.error.length === 0 && !quota.busy
-            ? h('div', { key: 'n', style: { fontSize: 12, color: C.muted } }, '暂无数据')
-            : null,
-          ...quota.rows.map((item, index) => h('div', {
-            key: `q-${index}`,
-            style: { display: 'flex', flexDirection: 'column', gap: 5 },
-          }, [
-            h('div', {
-              key: 'l',
-              style: { display: 'flex', alignItems: 'baseline', gap: 8, fontSize: 12 },
+        section(
+          '订阅额度',
+          [
+            quota.error.length > 0
+              ? h('div', { key: 'e', style: { fontSize: 12, color: C.danger } }, quota.error)
+              : null,
+            quota.rows.length === 0 && quota.error.length === 0 && !quota.busy
+              ? h('div', { key: 'n', style: { fontSize: 12, color: C.muted } }, '暂无数据')
+              : null,
+            ...quota.rows.map((item, index) => h('div', {
+              key: `q-${index}`,
+              style: { display: 'flex', flexDirection: 'column', gap: 5 },
             }, [
-              h('span', { key: 'g', style: { color: C.text } }, item.group),
-              h('span', { key: 's1', style: { color: C.muted } }, '·'),
-              h('span', { key: 'w', style: { color: C.dim } }, windowLabel(item.window)),
-              h('span', { key: 'sp', style: { flex: 1 } }),
-              h('span', { key: 'r', style: { color: C.muted } }, `重置 ${formatReset(item.resetsAt)}`),
-              h('span', {
-                key: 'p',
-                style: { color: quotaColor(item.percent), fontWeight: 600, minWidth: 40, textAlign: 'right' },
-              }, `${item.percent}%`),
-            ]),
+              h('div', {
+                key: 'l',
+                style: { display: 'flex', alignItems: 'baseline', gap: 8, fontSize: 12, flexWrap: 'wrap' },
+              }, [
+                h('span', { key: 'g', style: { color: C.text } }, item.group),
+                h('span', { key: 's1', style: { color: C.muted } }, '·'),
+                h('span', { key: 'w', style: { color: C.dim } }, windowLabel(item.window)),
+                h('span', { key: 'sp', style: { flex: 1 } }),
+                h('span', { key: 'r', style: { color: C.muted } }, `重置 ${formatReset(item.resetsAt)}`),
+                h('span', {
+                  key: 'p',
+                  style: { color: quotaColor(item.percent), fontWeight: 600, minWidth: 40, textAlign: 'right' },
+                }, `${item.percent}%`),
+              ]),
+              h('div', {
+                key: 'b',
+                style: { height: 4, background: C.border, borderRadius: 999, overflow: 'hidden' },
+              }, h('div', {
+                style: {
+                  width: `${Math.max(0, Math.min(100, item.percent))}%`,
+                  height: '100%',
+                  background: quotaColor(item.percent),
+                  borderRadius: 999,
+                },
+              })),
+            ])),
             h('div', {
-              key: 'b',
-              style: { height: 4, background: C.border, borderRadius: 999, overflow: 'hidden' },
-            }, h('div', {
-              style: {
-                width: `${Math.max(0, Math.min(100, item.percent))}%`,
-                height: '100%',
-                background: quotaColor(item.percent),
-                borderRadius: 999,
-              },
-            })),
-          ])),
-        ]),
+              key: 'foot',
+              style: { display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginTop: 2 },
+            }, [
+              h('button', {
+                key: 'r',
+                type: 'button',
+                onClick: quota.refresh,
+                disabled: quota.busy,
+                style: {
+                  background: C.panel,
+                  color: quota.busy ? C.muted : C.text,
+                  border: `1px solid ${C.border}`,
+                  borderRadius: 6,
+                  padding: '4px 12px',
+                  fontSize: 12,
+                  cursor: quota.busy ? 'default' : 'pointer',
+                },
+              }, quota.busy ? '查询中…' : '刷新'),
+              h('label', {
+                key: 'auto',
+                style: { display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, color: C.dim, cursor: 'pointer' },
+              }, [
+                h('input', {
+                  key: 'cb',
+                  type: 'checkbox',
+                  checked: autoRefresh,
+                  onChange: (e) => setAutoRefresh(e.target.checked),
+                }),
+                '每分钟自动刷新',
+              ]),
+              quota.loadedAt.length > 0
+                ? h('span', {
+                  key: 'ts',
+                  style: { fontSize: 11, color: C.muted, marginLeft: 'auto' },
+                }, `更新于 ${quota.loadedAt}`)
+                : null,
+            ]),
+          ],
+          h('button', {
+            key: 'reload',
+            type: 'button',
+            onClick: load,
+            style: {
+              border: `1px solid ${C.border}`,
+              background: 'transparent',
+              color: C.dim,
+              borderRadius: 6,
+              fontSize: 11,
+              padding: '3px 10px',
+              cursor: 'pointer',
+            },
+          }, '重新读取'),
+        ),
       ]);
     }
 

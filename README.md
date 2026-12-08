@@ -14,6 +14,70 @@ Antigravity ships an official CLI (`agy`) that runs on your Google AI Pro / Ultr
 Only call the `agy` tool when the user explicitly says so.
 ```
 
+## How this differs from a provider plugin
+
+
+
+Another way to reach Antigravity from DSH is to register it as a **model provider**, so its models appear in the model picker next to DeepSeek. That approach has real appeal — you pick the model in the same menu — but it changes what Antigravity is being used for.
+
+
+
+A provider entry means DSH's own agent loop drives the model: it sends the system prompt, the tool schemas and every turn, and the model's output comes back as raw completions that DSH then executes. Antigravity's harness is reduced to an inference endpoint.
+
+
+
+**This plugin goes the other way.** It wraps the agent, not the model:
+
+
+
+| | Provider plugin | This plugin |
+
+| --- | --- | --- |
+
+| Who runs the loop | DSH | Antigravity |
+
+| What is sent | One completion request per turn | One self-contained task |
+
+| Who executes the tools | DSH | Antigravity |
+
+| What comes back | Tokens | A finished answer |
+
+| Model picker | Antigravity models appear | Not present |
+
+
+
+The practical difference is compliance. Antigravity's terms permit running the unmodified harness through its supported interfaces, including the CLI in headless mode and its ACP server. They do not permit repurposing that harness as a raw model proxy for an external agent loop. A provider plugin sits on the second side of that line; wrapping the agent sits on the first.
+
+
+
+Two consequences follow, and they are honest trade-offs rather than defects:
+
+
+
+- **The tool is coarse.** You get one task per call, not a model you can steer turn by turn.
+
+- **The agent is not yours.** It reads its own files and makes its own choices inside the task you gave it.
+
+
+
+If you want Antigravity models to appear in the model picker and are prepared to accept the terms question, a provider plugin does that. If you want Antigravity to do work on your behalf through its own harness, this plugin does that, and does not put your account at risk.
+
+
+
+### Other design choices
+
+
+
+- **Opt-in, not ambient.** The tool exists but is never called unless the agent is told to use it. An ambient provider changes the behaviour of every session; a tool changes one call.
+
+- **Subscription quota, not API billing.** Calls run against your Google AI Pro / Ultra plan, so the quota widget is the useful number, not a token count.
+
+- **No RPC bridge.** The browser reads two plain JSON routes over ordinary HTTP, so the plugin has no dependency on generated RPC artifacts and survives DSH upgrades that change them.
+
+- **Its own proxy, only for its own process.** The `env` setting injects proxy variables into the CLI child process alone. Your system proxy and the DSH host environment are untouched.
+
+
+
 ## How it works
 
 Two independent halves:
@@ -124,7 +188,13 @@ The detail panel positions itself from the ring's own bounding rectangle and ope
 
 ## Settings page
 
-**Settings → Antigravity** holds the defaults the tool uses (model, effort, working directory) and repeats the quota table with a refresh button.
+**Settings → Antigravity** is where the tool is configured and inspected.
+
+- **Runtime status** shows what the plugin actually resolved: the CLI path, the per-turn timeout, whether a proxy is set for the child process, and how many models are available. It reflects the live configuration rather than the defaults you wrote, so a wrong `command` is visible before you call the tool.
+- **Defaults** sets the model, the reasoning effort and the working directory. The save button stays disabled until something changes, says *已保存* once it is saved, and warns while edits are pending.
+- **Quota** repeats the sidebar table with a manual refresh, an option to refresh once a minute while the page is open, and a **重新读取** button that re-reads the configuration.
+
+All three read the same two HTTP routes the widget uses, so the page never shows a value the tool would not act on.
 
 ## Notes and limitations
 
