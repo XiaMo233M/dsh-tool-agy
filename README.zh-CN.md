@@ -145,4 +145,7 @@ agy(task, cwd?, model?, effort?)
 
 ## 许可证
 
-MIT
+GPL-3.0-or-later，见 [LICENSE](LICENSE)。
+
+本程序是自由软件：你可以依据自由软件基金会发布的 GNU 通用公共许可证条款
+（第 3 版，或你选择的任何更新版本）重新发布和/或修改它。

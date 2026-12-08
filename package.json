@@ -2,7 +2,7 @@
   "name": "dsh-tool-agy",
   "version": "1.0.0",
   "description": "Antigravity (agy) as an opt-in DSH tool, with a live subscription quota widget in the sidebar.",
-  "license": "MIT",
+  "license": "GPL-3.0-or-later",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
