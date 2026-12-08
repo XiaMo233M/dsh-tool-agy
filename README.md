@@ -22,19 +22,47 @@ Antigravity ships an official CLI (`agy`) that runs on your Google AI Pro / Ultr
 Only call the `agy` tool when the user explicitly says so.
 ```
 
-## How this differs from a provider plugin
+## Choose this plugin only if you want the agent wrapped
 
 
 
-Another way to reach Antigravity from DSH is to register it as a **model provider**, so its models appear in the model picker next to DeepSeek. That approach has real appeal — you pick the model in the same menu — but it changes what Antigravity is being used for.
+There are two ways to reach Antigravity from DSH, and they answer different needs.
 
 
 
-A provider entry means DSH's own agent loop drives the model: it sends the system prompt, the tool schemas and every turn, and the model's output comes back as raw completions that DSH then executes. Antigravity's harness is reduced to an inference endpoint.
+**Provider form** — Antigravity models appear in the model picker, and DSH `@`-switches between them like any other model. This is what you want if you treat Antigravity as *another model to think with*, and you accept that DSH's own agent loop drives it: DSH sends the system prompt, the tool schemas and every turn, then executes whatever comes back. The Antigravity harness becomes an inference endpoint.
 
 
 
-**This plugin goes the other way.** It wraps the agent, not the model:
+**This plugin** — Antigravity gets *tasks*, keeps its own harness, its own loop and its own tools, and hands back a finished answer. DSH cannot steer it turn by turn, and cannot see its intermediate steps as completions.
+
+
+
+Pick this plugin when the work is a self-contained job — "read this module and tell me where the state machine breaks", "port this file to TypeScript" — and you care that Antigravity runs on its own subscription quota rather than per-token API billing.
+
+
+
+Pick a provider plugin when you need to interleave with Antigravity turn by turn, run DSH's own tools against its output, or keep one conversation spanning both.
+
+
+
+### The compliance line, stated plainly
+
+
+
+Antigravity's terms permit running the unmodified harness through its supported interfaces — the CLI in headless mode, and its ACP server. They permit calling it as a tool or a subagent.
+
+
+
+They do not permit repurposing that harness as a raw model proxy for an external agent loop. That prohibition is what a provider entry amounts to: every turn is a completion request from outside, and the harness is the backend.
+
+
+
+This plugin stays on the permitted side on purpose. The reason it is coarse-grained — one task per call, no per-turn steering — is the same reason it is safe.
+
+
+
+### Side by side
 
 
 
@@ -44,35 +72,27 @@ A provider entry means DSH's own agent loop drives the model: it sends the syste
 
 | Who runs the loop | DSH | Antigravity |
 
-| What is sent | One completion request per turn | One self-contained task |
+| What crosses the boundary | One completion request per turn | One self-contained task |
 
 | Who executes the tools | DSH | Antigravity |
 
 | What comes back | Tokens | A finished answer |
 
-| Model picker | Antigravity models appear | Not present |
+| Antigravity in the model picker | Yes | No |
+
+| Turn-by-turn steering | Yes | No |
+
+| Visible reasoning as it happens | Yes, as streamed tokens | Only what the agent reports |
+
+| Billing | Depends on the endpoint | Your subscription quota |
+
+| Compliance risk | Sits on the prohibited side | Sits on the permitted side |
 
 
 
+If you want the first column, use a provider plugin — it is the right tool for that job. This plugin exists for the second column, and it is deliberately narrower.
+
 ![Provider plugin versus this plugin](docs/provider-vs-tool.svg)
-
-
-
-The practical difference is compliance. Antigravity's terms permit running the unmodified harness through its supported interfaces, including the CLI in headless mode and its ACP server. They do not permit repurposing that harness as a raw model proxy for an external agent loop. A provider plugin sits on the second side of that line; wrapping the agent sits on the first.
-
-
-
-Two consequences follow, and they are honest trade-offs rather than defects:
-
-
-
-- **The tool is coarse.** You get one task per call, not a model you can steer turn by turn.
-
-- **The agent is not yours.** It reads its own files and makes its own choices inside the task you gave it.
-
-
-
-If you want Antigravity models to appear in the model picker and are prepared to accept the terms question, a provider plugin does that. If you want Antigravity to do work on your behalf through its own harness, this plugin does that, and does not put your account at risk.
 
 
 
@@ -80,11 +100,11 @@ If you want Antigravity models to appear in the model picker and are prepared to
 
 
 
-- **Opt-in, not ambient.** The tool exists but is never called unless the agent is told to use it. An ambient provider changes the behaviour of every session; a tool changes one call.
+- **Opt-in, not ambient.** The tool exists but is never called unless the agent is told to use it. An ambient provider changes the behaviour of every session; a tool changes one call. This matters if you keep Antigravity quota for occasional heavy work.
 
-- **Subscription quota, not API billing.** Calls run against your Google AI Pro / Ultra plan, so the quota widget is the useful number, not a token count.
+- **Subscription quota, not API billing.** Calls run against your Google AI Pro / Ultra plan, so the useful number is remaining quota, not token spend. That is why the widget shows quota rather than cost.
 
-- **No RPC bridge.** The browser reads two plain JSON routes over ordinary HTTP, so the plugin has no dependency on generated RPC artifacts and survives DSH upgrades that change them.
+- **No RPC bridge.** The browser reads two plain JSON routes over ordinary HTTP, so the plugin does not depend on generated RPC artifacts and survives DSH upgrades that change them.
 
 - **Its own proxy, only for its own process.** The `env` setting injects proxy variables into the CLI child process alone. Your system proxy and the DSH host environment are untouched.
 
