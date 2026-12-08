@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 640" width="700" height="640">
+  <!-- The Antigravity settings page, drawn at full vector resolution. -->
+
+  <rect width="700" height="640" fill="#0d1117"/>
+
+  <!-- title + intro -->
+  <text x="30" y="42" fill="#e6edf3"
+        font-family="-apple-system,Segoe UI,sans-serif" font-size="16" font-weight="600">Antigravity</text>
+  <text x="30" y="68" fill="#8b949e"
+        font-family="-apple-system,Segoe UI,sans-serif" font-size="12">agy 工具通过官方 Antigravity CLI 的 ACP 接口委派一件独立任务。</text>
+  <text x="30" y="88" fill="#8b949e"
+        font-family="-apple-system,Segoe UI,sans-serif" font-size="12">它走你的 Google AI Pro / Ultra 订阅额度，不产生 API 计费。</text>
+
+  <!-- ============ runtime status ============ -->
+  <rect x="30" y="108" width="640" height="112" rx="9" fill="#161b22" stroke="#21262d" stroke-width="1"/>
+  <text x="48" y="134" fill="#e6edf3"
+        font-family="-apple-system,Segoe UI,sans-serif" font-size="13" font-weight="600">运行状态</text>
+
+  <!-- four fact tiles -->
+  <rect x="48" y="148" width="146" height="54" rx="6" fill="#0d1117" stroke="#21262d" stroke-width="1"/>
+  <text x="60" y="167" fill="#6e7681"
+        font-family="-apple-system,Segoe UI,sans-serif" font-size="9" letter-spacing="0.6">CLI</text>
+  <text x="60" y="187" fill="#e6edf3"
+        font-family="-apple-system,Segoe UI,sans-serif" font-size="11">C:\Users\…\agy.exe</text>
+
+  <rect x="206" y="148" width="146" height="54" rx="6" fill="#0d1117" stroke="#21262d" stroke-width="1"/>
+  <text x="218" y="167" fill="#6e7681"
+        font-family="-apple-system,Segoe UI,sans-serif" font-size="9" letter-spacing="0.6">超时</text>
+  <text x="218" y="187" fill="#e6edf3"
+        font-family="-apple-system,Segoe UI,sans-serif" font-size="11">300 秒</text>
+
+  <rect x="364" y="148" width="146" height="54" rx="6" fill="#0d1117" stroke="#21262d" stroke-width="1"/>
+  <text x="376" y="167" fill="#6e7681"
+        font-family="-apple-system,Segoe UI,sans-serif" font-size="9" letter-spacing="0.6">代理</text>
+  <text x="376" y="187" fill="#e6edf3"
+        font-family="-apple-system,Segoe UI,sans-serif" font-size="11">仅 CLI 子进程</text>
+
+  <rect x="522" y="148" width="130" height="54" rx="6" fill="#0d1117" stroke="#21262d" stroke-width="1"/>
+  <text x="534" y="167" fill="#6e7681"
+        font-family="-apple-system,Segoe UI,sans-serif" font-size="9" letter-spacing="0.6">模型</text>
+  <text x="534" y="187" fill="#e6edf3"
+        font-family="-apple-system,Segoe UI,sans-serif" font-size="11">5 个可选</text>
+
+  <!-- ============ defaults ============ -->
+  <rect x="30" y="236" width="640" height="204" rx="9" fill="#161b22" stroke="#21262d" stroke-width="1"/>
+  <text x="48" y="262" fill="#e6edf3"
+        font-family="-apple-system,Segoe UI,sans-serif" font-size="13" font-weight="600">默认参数</text>
+
+  <!-- model select -->
+  <text x="48" y="286" fill="#8b949e"
+        font-family="-apple-system,Segoe UI,sans-serif" font-size="11">默认模型</text>
+  <rect x="48" y="294" width="604" height="32" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <text x="62" y="315" fill="#e6edf3"
+        font-family="-apple-system,Segoe UI,sans-serif" font-size="12">Gemini 4 Hydrogen — 工程实现</text>
+  <path d="M632 307 l5 6 l5 -6" fill="none" stroke="#8b949e" stroke-width="1.5"/>
+
+  <!-- effort segmented -->
+  <text x="48" y="350" fill="#8b949e"
+        font-family="-apple-system,Segoe UI,sans-serif" font-size="11">默认思考强度</text>
+  <rect x="48" y="358" width="604" height="34" rx="6" fill="none" stroke="#30363d" stroke-width="1"/>
+  <rect x="350" y="358" width="151" height="34" fill="#1c2533"/>
+  <line x1="199" y1="358" x2="199" y2="392" stroke="#30363d" stroke-width="1"/>
+  <line x1="350" y1="358" x2="350" y2="392" stroke="#30363d" stroke-width="1"/>
+  <line x1="501" y1="358" x2="501" y2="392" stroke="#30363d" stroke-width="1"/>
+  <text x="123" y="380" text-anchor="middle" fill="#8b949e"
+        font-family="-apple-system,Segoe UI,sans-serif" font-size="11">low</text>
+  <text x="274" y="380" text-anchor="middle" fill="#8b949e"
+        font-family="-apple-system,Segoe UI,sans-serif" font-size="11">medium</text>
+  <text x="425" y="380" text-anchor="middle" fill="#4c8bf5"
+        font-family="-apple-system,Segoe UI,sans-serif" font-size="11" font-weight="600">high</text>
+  <text x="577" y="380" text-anchor="middle" fill="#8b949e"
+        font-family="-apple-system,Segoe UI,sans-serif" font-size="11">xhigh</text>
+
+  <!-- cwd -->
+  <text x="48" y="416" fill="#8b949e"
+        font-family="-apple-system,Segoe UI,sans-serif" font-size="11">默认工作目录</text>
+  <rect x="48" y="424" width="604" height="0" rx="6" fill="none"/>
+
+  <!-- save row -->
+  <rect x="48" y="402" width="74" height="28" rx="6" fill="#21262d"/>
+  <text x="85" y="420" text-anchor="middle" fill="#6e7681"
+        font-family="-apple-system,Segoe UI,sans-serif" font-size="11">已保存</text>
+
+  <!-- ============ quota ============ -->
+  <rect x="30" y="456" width="640" height="164" rx="9" fill="#161b22" stroke="#21262d" stroke-width="1"/>
+  <text x="48" y="482" fill="#e6edf3"
+        font-family="-apple-system,Segoe UI,sans-serif" font-size="13" font-weight="600">订阅额度</text>
+  <rect x="596" y="468" width="56" height="20" rx="5" fill="none" stroke="#30363d" stroke-width="1"/>
+  <text x="624" y="482" text-anchor="middle" fill="#c9d1d9"
+        font-family="-apple-system,Segoe UI,sans-serif" font-size="10">重新读取</text>
+
+  <!-- quota rows -->
+  <text x="48" y="510" fill="#e6edf3" font-family="-apple-system,Segoe UI,sans-serif" font-size="11">Gemini Models</text>
+  <text x="140" y="510" fill="#6e7681" font-family="-apple-system,Segoe UI,sans-serif" font-size="11">· 周额度</text>
+  <text x="500" y="510" fill="#6e7681" font-family="-apple-system,Segoe UI,sans-serif" font-size="11">重置 12-14 13:59</text>
+  <text x="652" y="510" text-anchor="end" fill="#3fb950" font-family="-apple-system,Segoe UI,sans-serif" font-size="11" font-weight="600">76%</text>
+  <rect x="48" y="516" width="604" height="4" rx="2" fill="#21262d"/>
+  <rect x="48" y="516" width="459" height="4" rx="2" fill="#3fb950"/>
+
+  <text x="48" y="544" fill="#e6edf3" font-family="-apple-system,Segoe UI,sans-serif" font-size="11">Gemini Models</text>
+  <text x="140" y="544" fill="#6e7681" font-family="-apple-system,Segoe UI,sans-serif" font-size="11">· 5 小时</text>
+  <text x="500" y="544" fill="#6e7681" font-family="-apple-system,Segoe UI,sans-serif" font-size="11">重置 12-08 19:48</text>
+  <text x="652" y="544" text-anchor="end" fill="#3fb950" font-family="-apple-system,Segoe UI,sans-serif" font-size="11" font-weight="600">98%</text>
+  <rect x="48" y="550" width="604" height="4" rx="2" fill="#21262d"/>
+  <rect x="48" y="550" width="592" height="4" rx="2" fill="#3fb950"/>
+
+  <text x="48" y="578" fill="#e6edf3" font-family="-apple-system,Segoe UI,sans-serif" font-size="11">Claude and GPT models</text>
+  <text x="184" y="578" fill="#6e7681" font-family="-apple-system,Segoe UI,sans-serif" font-size="11">· 周额度</text>
+  <text x="500" y="578" fill="#6e7681" font-family="-apple-system,Segoe UI,sans-serif" font-size="11">重置 12-14 15:03</text>
+  <text x="652" y="578" text-anchor="end" fill="#3fb950" font-family="-apple-system,Segoe UI,sans-serif" font-size="11" font-weight="600">100%</text>
+  <rect x="48" y="584" width="604" height="4" rx="2" fill="#21262d"/>
+  <rect x="48" y="584" width="604" height="4" rx="2" fill="#3fb950"/>
+
+  <text x="48" y="606" fill="#e6edf3" font-family="-apple-system,Segoe UI,sans-serif" font-size="11">Claude and GPT models</text>
+  <text x="184" y="606" fill="#6e7681" font-family="-apple-system,Segoe UI,sans-serif" font-size="11">· 5 小时</text>
+  <text x="500" y="606" fill="#6e7681" font-family="-apple-system,Segoe UI,sans-serif" font-size="11">重置 —</text>
+  <text x="652" y="606" text-anchor="end" fill="#3fb950" font-family="-apple-system,Segoe UI,sans-serif" font-size="11" font-weight="600">100%</text>
+
+  <text x="48" y="628" fill="#6e7681" font-family="-apple-system,Segoe UI,sans-serif" font-size="10">更新于 17:34</text>
+</svg>

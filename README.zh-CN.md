@@ -4,7 +4,7 @@
 
 一个**按需启用**的 [DeepSeek Harness](https://github.com/deepseek-ai/dsh) 插件：给智能体一个基于官方 Antigravity CLI 的 `agy` 工具，并在左侧栏显示实时订阅额度。
 
-![DSH 左侧栏中的 Antigravity 额度圆环](docs/sidebar-ring.png)
+![DSH 左侧栏中的 Antigravity 额度圆环](docs/sidebar-ring.svg)
 
 
 
@@ -198,8 +198,10 @@ agy(task, cwd?, model?, effort?)
 
 位于左侧栏底部、Settings 旁边的一个圆环。环内数字是所有额度窗口中**剩余最少**的那个百分比。配色：≥50% 绿色，20%–49% 琥珀色，<20% 红色。
 
-![展开后的额度明细](docs/quota-panel.png)
-
+![展开后的额度明细](docs/quota-panel.svg)
+
+
+
 点击展开完整明细：每个窗口一行，含分组、重置时间和进度条。重置时间未知的窗口显示 — 而不是日期。
 
 明细面板以圆环自身的边界矩形为锚点向右展开，因此窄侧栏也不会把它裁掉。
@@ -210,7 +212,7 @@ agy(task, cwd?, model?, effort?)
 
 
 
-![Antigravity 设置页](docs/settings.png)
+![Antigravity 设置页](docs/settings.svg)
 
 
 

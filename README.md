@@ -4,7 +4,7 @@ English | [中文](README.zh-CN.md)
 
 An opt-in [DeepSeek Harness](https://github.com/deepseek-ai/dsh) plugin that gives the agent an `agy` tool backed by the official Antigravity CLI, plus a live subscription quota widget in the sidebar.
 
-![The Antigravity quota ring in the DSH sidebar](docs/sidebar-ring.png)
+![The Antigravity quota ring in the DSH sidebar](docs/sidebar-ring.svg)
 
 
 
@@ -198,8 +198,10 @@ Returns the final answer, the reasoning trace, a short list of the tools the del
 
 A ring in the sidebar footer, next to Settings. The number inside is the tightest remaining percentage across all quota windows. Colours: green at 50% or more, amber from 20% to 49%, red below 20%.
 
-![The expanded quota panel](docs/quota-panel.png)
-
+![The expanded quota panel](docs/quota-panel.svg)
+
+
+
 Click it for the full breakdown: one row per window, with the group, the reset time and a progress bar. A window whose reset time is unknown shows — instead of a date.
 
 The detail panel positions itself from the ring's own bounding rectangle and opens to the right, so a narrow sidebar rail cannot clip it.
@@ -210,7 +212,7 @@ The detail panel positions itself from the ring's own bounding rectangle and ope
 
 
 
-![The Antigravity settings page](docs/settings.png)
+![The Antigravity settings page](docs/settings.svg)
 
 
 
