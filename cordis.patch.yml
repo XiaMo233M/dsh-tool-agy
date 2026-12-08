@@ -1,0 +1,18 @@
+# dsh-tool-agy
+#
+# The defaults below are safe for any installation. Set `command` when `agy` is
+# not on PATH, and set `env` only when the CLI must egress through a proxy.
+- id: tool-agy
+  name: dsh-tool-agy
+  config:
+    # Resolved from PATH by default. Use an absolute path when `agy` is not on
+    # PATH, for example: C:\Users\you\AppData\Local\agy\bin\agy.exe
+    command: agy
+    defaultModel: hydrogen
+    defaultEffort: high
+    # Uncomment to give the CLI its own proxy. Only this child process is
+    # affected; the host environment is left alone.
+    # env:
+    #   HTTPS_PROXY: http://127.0.0.1:10812
+    #   HTTP_PROXY: http://127.0.0.1:10812
+    #   NO_PROXY: 127.0.0.1,localhost,::1

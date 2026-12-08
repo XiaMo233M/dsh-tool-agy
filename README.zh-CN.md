@@ -1,0 +1,148 @@
+# dsh-tool-agy
+
+[English](README.md) | 中文
+
+一个**按需启用**的 [DeepSeek Harness](https://github.com/deepseek-ai/dsh) 插件：给智能体一个基于官方 Antigravity CLI 的 `agy` 工具，并在左侧栏显示实时订阅额度。
+
+![DSH 左侧栏中的 Antigravity 额度](docs/screenshot.png)
+
+## 为什么做这个
+
+Antigravity 提供官方 CLI（`agy`），走 Google AI Pro / Ultra 订阅额度，而不是按 token 的 API 计费。这个插件让 DSH 智能体把一件独立的活交给这个 CLI，同时让你看得见还剩多少额度。
+
+**工具是按需启用的。** 它注册为 `agy`，除非被明确要求，否则不会运行。可以在 `AGENTS.md` 里加一行：
+
+```markdown
+只有用户明确说了「用 agy」时，才调用 `agy` 工具。
+```
+
+## 工作原理
+
+两半互相独立：
+
+| 部分 | 职责 |
+| --- | --- |
+| 后端（`lib/index.js`） | 注册 `agy` 工具，并在 Web GUI 的 `ctx.webServer` 上注册两个 HTTP 路由。 |
+| 前端（`lib/client.js`） | 渲染设置页和左侧栏额度组件。 |
+
+浏览器不走 RPC，只用 `fetch` 请求两个普通 JSON 路由：
+
+```
+GET  /plugins/agy/quota      → { rows: [...], fetchedAt }
+GET  /plugins/agy/settings   → { model, effort, cwd, models, efforts }
+POST /plugins/agy/settings   → 写入 { model, effort, cwd }
+```
+
+每次请求 `/plugins/agy/quota` 都会实际执行一次 `agy usage`，返回的就是 CLI 打印的内容——你看到的数字就是真实的订阅状态。
+
+工具本身通过 **ACP**（Agent Client Protocol）走 stdio 驱动 CLI：`agy acp`，然后 `initialize` → `session/new` → `session/set_model` → `session/prompt`。答案通过 `agent_message_chunk` 事件流回，思考链走 `agent_thought_chunk`。被委派的智能体保留自己的循环，自己读文件、自己完成任务。
+
+## 环境要求
+
+- DSH `0.2.2-rc.5` 或更新
+- Antigravity CLI：<https://antigravity.google> —— `agy` 需在 `PATH` 中，或把 `command` 设为绝对路径
+- 已登录的 Antigravity 会话（凭据由 `agy` 自己管理）
+
+先验证 CLI：
+
+```bash
+agy usage
+```
+
+## 安装
+
+### 从本地目录
+
+```bash
+# 1. 生成运行时文件
+cp src/index.js lib/index.js
+cp src/client.js lib/client.js
+
+# 2. 链接到 DSH profile
+ln -s /path/to/dsh-tool-agy "$DSH_HOME/profiles/<version>/node_modules/dsh-tool-agy"
+
+# 3. 重启 DSH
+```
+
+### 手动安装
+
+把整个包复制到 `$DSH_HOME/profiles/<version>/node_modules/dsh-tool-agy/`，然后在 `$DSH_HOME/profiles/<version>/cordis.patch.yml` 里追加：
+
+```yaml
+- insert:
+    - id: tool-agy
+      name: dsh-tool-agy
+      config:
+        command: agy
+        defaultModel: hydrogen
+        defaultEffort: high
+```
+
+重启 DSH，`plugin_manager` 应显示该插件为 active。
+
+## 配置项
+
+| 键 | 默认值 | 含义 |
+| --- | --- | --- |
+| `command` | `agy` | CLI 的路径或名称。只写名称时从 `PATH` 解析。 |
+| `defaultModel` | `hydrogen` | 调用未指定 `model` 时使用的模型。 |
+| `defaultEffort` | `high` | 调用未指定 `effort` 时使用的思考强度。 |
+| `cwd` | 进程工作目录 | 交给被委派智能体的工作目录。 |
+| `env` | — | 仅注入给 CLI 子进程的额外环境变量。 |
+
+### 走代理
+
+在 patch 行里设置 `env`。只影响 `agy` 子进程——宿主环境和你的系统代理完全不受影响：
+
+```yaml
+    env:
+      HTTPS_PROXY: http://127.0.0.1:10812
+      HTTP_PROXY: http://127.0.0.1:10812
+      NO_PROXY: 127.0.0.1,localhost,::1
+```
+
+## `agy` 工具
+
+```
+agy(task, cwd?, model?, effort?)
+```
+
+| 参数 | 含义 |
+| --- | --- |
+| `task` | 要委派的独立任务。 |
+| `cwd` | 被委派智能体的工作目录。 |
+| `model` | `neon`、`hydrogen`、`carbon`、`claude-sonnet`、`claude-opus`。 |
+| `effort` | `low`、`medium`、`high`、`xhigh`。 |
+
+返回最终答案、思考链、被委派智能体用过的工具列表，以及一行带模型、强度和耗时的页脚。
+
+## 额度组件
+
+位于左侧栏底部、Settings 旁边的一个圆环。环内数字是所有额度窗口中**剩余最少**的那个百分比。配色：≥50% 绿色，20%–49% 琥珀色，<20% 红色。
+
+点击展开完整明细：每个窗口一行，含分组、重置时间和进度条。
+
+明细面板以圆环自身的边界矩形为锚点向右展开，因此窄侧栏也不会把它裁掉。
+
+## 设置页
+
+**设置 → Antigravity** 里是工具使用的默认参数（模型、思考强度、工作目录），并重复一份带刷新按钮的额度表。
+
+## 注意事项与限制
+
+- **工具是阻塞的。** 一次 `agy` 调用约 3–15 秒，取决于模型和任务。
+- **一次调用一个任务。** ACP 流程每次开新会话，没有后续追问。
+- **工具结果不流式输出。** 答案和思考链在整轮结束后一次性返回。
+- **额度窗口随套餐不同。** CLI 没有数据时，某些窗口的重置时间会报 `1970-01-01`，组件对这类显示 `—`。
+
+## 合规说明
+
+本插件通过官方支持的接口使用**未经修改**的 Antigravity CLI：headless CLI 和 ACP 服务。它不修改 `agy.exe`，不提取凭据，不暴露任何模型端点。
+
+它**不是**网关。它不把 ACP 转成 OpenAI 兼容接口，不汇聚账号，也不允许宿主智能体循环之外的任何东西发起逐 token 补全。被委派的智能体保留自己的 harness 和自己的循环；本插件只读取那个智能体发出的内容。
+
+这个区分就是关键。把智能体包起来是 Antigravity 条款允许的；把它的 harness 当作外部循环的裸模型代理来改造是不允许的。
+
+## 许可证
+
+MIT
