@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 250" width="720" height="250">
+  <style>
+    .bg { fill: #0d1117; }
+    .box { fill: #161b22; stroke: #30363d; stroke-width: 1.5; }
+    .box-p { fill: #161b22; stroke: #d29922; stroke-width: 1.5; }
+    .box-g { fill: #161b22; stroke: #3fb950; stroke-width: 1.5; }
+    .box-r { fill: #161b22; stroke: #f85149; stroke-width: 1.5; }
+    .t { fill: #e6edf3; font-family: -apple-system, "Segoe UI", sans-serif; font-size: 12px; }
+    .t-b { fill: #e6edf3; font-family: -apple-system, "Segoe UI", sans-serif; font-size: 13px; font-weight: 600; }
+    .t-d { fill: #8b949e; font-family: -apple-system, "Segoe UI", sans-serif; font-size: 10px; }
+    .t-r { fill: #f85149; font-family: -apple-system, "Segoe UI", sans-serif; font-size: 10px; }
+    .t-g { fill: #3fb950; font-family: -apple-system, "Segoe UI", sans-serif; font-size: 10px; }
+    .line { stroke: #484f58; stroke-width: 1.5; fill: none; }
+  </style>
+  <rect class="bg" width="720" height="250"/>
+
+  <text class="t-d" x="20" y="22">Who runs the agent loop, and what crosses the boundary</text>
+
+  <!-- Provider row -->
+  <text class="t-b" x="20" y="52">Provider plugin</text>
+  <rect class="box-p" x="20" y="62" width="118" height="42" rx="6"/>
+  <text class="t" x="34" y="80">DSH loop</text>
+  <text class="t-d" x="34" y="95">sends prompt</text>
+
+  <line class="line" x1="138" y1="83" x2="186" y2="83"/>
+  <text class="t-d" x="162" y="77" text-anchor="middle">per turn</text>
+
+  <rect class="box-p" x="186" y="62" width="118" height="42" rx="6"/>
+  <text class="t" x="200" y="80">Antigravity</text>
+  <text class="t-d" x="200" y="95">reduced to endpoint</text>
+
+  <rect class="box-r" x="320" y="62" width="150" height="42" rx="6"/>
+  <text class="t-r" x="334" y="80">raw model proxy</text>
+  <text class="t-d" x="334" y="95">terms do not allow</text>
+
+  <!-- Tool row -->
+  <text class="t-b" x="20" y="136">This plugin</text>
+  <rect class="box-g" x="20" y="146" width="118" height="42" rx="6"/>
+  <text class="t" x="34" y="164">DSH loop</text>
+  <text class="t-d" x="34" y="179">calls agy tool</text>
+
+  <line class="line" x1="138" y1="167" x2="186" y2="167"/>
+  <text class="t-d" x="162" y="161" text-anchor="middle">one task</text>
+
+  <rect class="box-g" x="186" y="146" width="118" height="42" rx="6"/>
+  <text class="t" x="200" y="164">Antigravity</text>
+  <text class="t-d" x="200" y="179">keeps its own loop</text>
+
+  <rect class="box-g" x="320" y="146" width="150" height="42" rx="6"/>
+  <text class="t-g" x="334" y="164">wrapping the agent</text>
+  <text class="t-d" x="334" y="179">terms allow</text>
+
+  <!-- trade-offs -->
+  <rect class="box" x="496" y="52" width="206" height="136" rx="6"/>
+  <text class="t" x="510" y="72">The honest trade-offs</text>
+  <text class="t-d" x="510" y="94">one task per call</text>
+  <text class="t-d" x="510" y="114">the agent decides alone</text>
+  <text class="t-d" x="510" y="134">no model picker entry</text>
+  <text class="t-g" x="510" y="160">no account risk</text>
+
+  <text class="t-d" x="20" y="216">What crosses the boundary decides whether this is a raw model proxy.</text>
+  <text class="t" x="20" y="236">This plugin sends a task, not a completion request, so it sits on the permitted side.</text>
+</svg>

@@ -4,6 +4,14 @@ English | [中文](README.zh-CN.md)
 
 An opt-in [DeepSeek Harness](https://github.com/deepseek-ai/dsh) plugin that gives the agent an `agy` tool backed by the official Antigravity CLI, plus a live subscription quota widget in the sidebar.
 
+![The Antigravity quota ring in the DSH sidebar](docs/sidebar-ring.png)
+
+
+
+*The ring sits at the foot of the sidebar next to Settings. The number inside is the tightest remaining quota across every window.*
+
+
+
 ## Why this exists
 
 Antigravity ships an official CLI (`agy`) that runs on your Google AI Pro / Ultra subscription instead of per-token API billing. This plugin lets a DSH agent delegate a self-contained task to that CLI and show you how much quota you have left.
@@ -43,6 +51,10 @@ A provider entry means DSH's own agent loop drives the model: it sends the syste
 | What comes back | Tokens | A finished answer |
 
 | Model picker | Antigravity models appear | Not present |
+
+
+
+![Provider plugin versus this plugin](docs/provider-vs-tool.svg)
 
 
 
@@ -96,6 +108,10 @@ POST /plugins/agy/settings   → write { model, effort, cwd }
 ```
 
 Each `/plugins/agy/quota` call runs `agy usage` and returns what the CLI printed, so the number you see is the real subscription state.
+
+
+
+![How the pieces fit together](docs/architecture.svg)
 
 The tool itself drives the CLI over **ACP** (Agent Client Protocol) on stdio: `agy acp`, then `initialize` → `session/new` → `session/set_model` → `session/prompt`. The answer streams back as `agent_message_chunk` events; reasoning arrives as `agent_thought_chunk`. The delegated agent keeps its own loop, reads its own files and finishes the task itself.
 
@@ -182,18 +198,30 @@ Returns the final answer, the reasoning trace, a short list of the tools the del
 
 A ring in the sidebar footer, next to Settings. The number inside is the tightest remaining percentage across all quota windows. Colours: green at 50% or more, amber from 20% to 49%, red below 20%.
 
-Click it for the full breakdown: one row per window, with the group, the reset time and a progress bar.
+![The expanded quota panel](docs/quota-panel.png)
+
+Click it for the full breakdown: one row per window, with the group, the reset time and a progress bar. A window whose reset time is unknown shows — instead of a date.
 
 The detail panel positions itself from the ring's own bounding rectangle and opens to the right, so a narrow sidebar rail cannot clip it.
 
 ## Settings page
 
-**Settings → Antigravity** is where the tool is configured and inspected.
-
-- **Runtime status** shows what the plugin actually resolved: the CLI path, the per-turn timeout, whether a proxy is set for the child process, and how many models are available. It reflects the live configuration rather than the defaults you wrote, so a wrong `command` is visible before you call the tool.
-- **Defaults** sets the model, the reasoning effort and the working directory. The save button stays disabled until something changes, says *已保存* once it is saved, and warns while edits are pending.
-- **Quota** repeats the sidebar table with a manual refresh, an option to refresh once a minute while the page is open, and a **重新读取** button that re-reads the configuration.
-
+**Settings → Antigravity** is where the tool is configured and inspected.
+
+
+
+![The Antigravity settings page](docs/settings.png)
+
+
+
+- **Runtime status** shows what the plugin actually resolved: the CLI path, the per-turn timeout, whether a proxy is set for the child process, and how many models are available. It reflects the live configuration rather than the defaults you wrote, so a wrong `command` is visible before you call the tool.
+
+- **Defaults** sets the model, the reasoning effort and the working directory. The save button stays disabled until something changes, says *已保存* once it is saved, and warns while edits are pending.
+
+- **Quota** repeats the sidebar table with a manual refresh, an option to refresh once a minute while the page is open, and a **重新读取** button that re-reads the configuration.
+
+
+
 All three read the same two HTTP routes the widget uses, so the page never shows a value the tool would not act on.
 
 ## Notes and limitations
