@@ -4,8 +4,6 @@ English | [中文](README.zh-CN.md)
 
 An opt-in [DeepSeek Harness](https://github.com/deepseek-ai/dsh) plugin that gives the agent an `agy` tool backed by the official Antigravity CLI, plus a live subscription quota widget in the sidebar.
 
-![Antigravity quota in the DSH sidebar](docs/screenshot.png)
-
 ## Why this exists
 
 Antigravity ships an official CLI (`agy`) that runs on your Google AI Pro / Ultra subscription instead of per-token API billing. This plugin lets a DSH agent delegate a self-contained task to that CLI and show you how much quota you have left.

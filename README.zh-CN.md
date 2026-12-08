@@ -4,8 +4,6 @@
 
 一个**按需启用**的 [DeepSeek Harness](https://github.com/deepseek-ai/dsh) 插件：给智能体一个基于官方 Antigravity CLI 的 `agy` 工具，并在左侧栏显示实时订阅额度。
 
-![DSH 左侧栏中的 Antigravity 额度](docs/screenshot.png)
-
 ## 为什么做这个
 
 Antigravity 提供官方 CLI（`agy`），走 Google AI Pro / Ultra 订阅额度，而不是按 token 的 API 计费。这个插件让 DSH 智能体把一件独立的活交给这个 CLI，同时让你看得见还剩多少额度。
