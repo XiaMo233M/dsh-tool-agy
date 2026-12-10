@@ -199,6 +199,15 @@ ln -s /path/to/dsh-tool-agy "$DSH_HOME/profiles/<version>/node_modules/dsh-tool-
       NO_PROXY: 127.0.0.1,localhost,::1
 ```
 
+### 把 `agy` 放进虚拟机（可选）
+
+如果宿主机要保持**完全不走代理**，可以把 `agy` 放进一台接管 TUN 的虚拟机，通过一座
+**只有出站**的小桥访问：虚拟机主动长轮询宿主机取任务，跑官方 CLI，再把结果回传。
+宿主机不需要代理、不需要本地 `agy`、也不需要对虚拟机开任何入站端口。
+
+脚本、实测延迟、出口闸门与已知坑见 [`vm-bridge/`](vm-bridge/)。这是部署选项，不是插件的
+一部分——插件本身仍然要求本地有一个 `command`。
+
 ## `agy` 工具
 
 ```

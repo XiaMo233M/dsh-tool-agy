@@ -199,6 +199,17 @@ Set `env` on the patch row. Only the `agy` child process is affected — the hos
       NO_PROXY: 127.0.0.1,localhost,::1
 ```
 
+### Running `agy` inside a VM (optional)
+
+If the host must stay completely proxy-free, run `agy` in a VM that owns a TUN and reach it
+through a small **outbound-only** bridge: the VM long-polls the host for tasks, runs the
+official CLI, and posts the answer back. The host needs no proxy, no local `agy`, and no
+inbound port into the VM.
+
+See [`vm-bridge/`](vm-bridge/) for the scripts, the measured latencies, the egress gate and
+the pitfalls. This is a deployment option, not part of the plugin — the plugin itself still
+spawns a local `command`.
+
 ## The `agy` tool
 
 ```
